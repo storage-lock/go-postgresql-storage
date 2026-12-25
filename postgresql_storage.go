@@ -62,7 +62,12 @@ func (x *PostgresqlStorage) GetName() string {
 
 // Capabilities 声明 PostgreSQL 存储支持的能力
 // PostgreSQL 通过主键唯一约束和 WHERE 条件更新天然支持 CAS，
-// 通过 CURRENT_TIMESTAMP 提供数据库服务器时间，且支持 LISTEN/NOTIFY 作为 Watch 能力
+// 通过 CURRENT_TIMESTAMP 提供数据库服务器时间。
+//
+// Watch 目前是 500ms 轮询（storage.NewPollingLockWatcher），**没有**使用
+// LISTEN/NOTIFY：LISTEN 需要一个长期持有的专用连接（占着连接池且要处理重连、
+// 通知丢失、事务边界），复用现有的 database/sql 池做会与锁操作的连接争抢互相干扰。
+// 能力声明是真实的（Watch 可用），但实现是轮询降级，不是原生通知。
 func (x *PostgresqlStorage) Capabilities() []storage.StorageCapability {
 	return []storage.StorageCapability{
 		storage.CapabilityCAS,
