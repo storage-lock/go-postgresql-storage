@@ -17,6 +17,10 @@ type PostgresqlStorageOptions struct {
 
 	// 用于获取数据库连接
 	ConnectionManager storage.ConnectionManager[*sql.DB]
+
+	// TimeProvider 可选的外部时间源（NTP 等）。设置后 GetTime 不再查询数据库，
+	// 直接使用注入的时间源；不设置则用服务端 CURRENT_TIMESTAMP。
+	TimeProvider storage.TimeProvider
 }
 
 // NewPostgresqlStorageOptions 创建一个Storage选项
@@ -57,6 +61,12 @@ func (x *PostgresqlStorageOptions) GetTableFullName() string {
 
 func (x *PostgresqlStorageOptions) SetConnectionManager(connectionManager storage.ConnectionManager[*sql.DB]) *PostgresqlStorageOptions {
 	x.ConnectionManager = connectionManager
+	return x
+}
+
+// SetTimeProvider 注入外部时间源，见字段 TimeProvider 的说明。传 nil 表示用服务端时间。
+func (x *PostgresqlStorageOptions) SetTimeProvider(timeProvider storage.TimeProvider) *PostgresqlStorageOptions {
+	x.TimeProvider = timeProvider
 	return x
 }
 

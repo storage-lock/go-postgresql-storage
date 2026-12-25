@@ -34,7 +34,8 @@ func NewPostgresqlStorage(ctx context.Context, options *PostgresqlStorageOptions
 	baseStorageOptions := sql_based_storage.NewSqlBasedStorageOptions().
 		SetTableFullName(options.GetTableFullName()).
 		SetConnectionManager(options.ConnectionManager).
-		SetSqlProvider(NewPostgresqlSqlProvider())
+		SetSqlProvider(NewPostgresqlSqlProvider()).
+		SetTimeProvider(options.TimeProvider)
 	// 这里的 provider、连接管理器和表名都由本构造函数补齐，NewSqlBasedStorage 的校验不会失败。
 	basedStorage, _ := sql_based_storage.NewSqlBasedStorage(baseStorageOptions)
 
@@ -113,16 +114,27 @@ func (x *PostgresqlStorage) CreateWithVersion(ctx context.Context, lockId string
 
 	returnError = x.SqlBasedStorage.CreateWithVersion(ctx, lockId, version, lockInformation)
 	if returnError != nil {
-		// 把重复转为版本miss
-		// panic: pq: duplicate key value violates unique constraint "storage_lock_pkey"
+		// 主键唯一约束冲突表示"锁记录已存在"，按 Storage 契约
+		// （go-storage/storage.go 的 CreateWithVersion 定义）返回 ErrLockAlreadyExists。
+		// 曾误映射为 ErrVersionMiss：二者在 Lock/TryLock 的抢占重试里等价，但到了
+		// lockNotExists（竞态下另一竞争者先插入）只有 ErrVersionMiss 被当作可重试，
+		// 映射成 AlreadyExists 才能与 mysql/oracle/db2 等其它方言口径一致。
+		// pq: duplicate key value violates unique constraint "storage_lock_pkey"
 		if strings.Contains(returnError.Error(), "duplicate key value violates unique constraint") {
-			return storage_lock.ErrVersionMiss
+			return storage_lock.ErrLockAlreadyExists
 		}
 	}
 	return returnError
 }
 
 func (x *PostgresqlStorage) GetTime(ctx context.Context) (time.Time, error) {
+
+	// 与 SQL 基类一致：注入了外部时间源就走注入的，不再查库。
+	// 基类持有的 options 与本文 options 是同一个实例（构造时传入），
+	// 因此基类 options.SetTimeProvider 的注入对本覆写方法同样生效。
+	if x.options != nil && x.options.TimeProvider != nil {
+		return x.options.TimeProvider.GetTime(ctx)
+	}
 
 	db, err := x.options.ConnectionManager.Take(ctx)
 	if err != nil {

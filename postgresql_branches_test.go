@@ -192,7 +192,7 @@ func TestNewPostgresqlStorage_Branches(t *testing.T) {
 
 	info := &storage.LockInformation{OwnerId: "owner"}
 	mock3.ExpectExec("INSERT INTO").WillReturnError(errors.New("duplicate key value violates unique constraint"))
-	assert.ErrorIs(t, s.CreateWithVersion(context.Background(), "lock", 1, info), storage_lock.ErrVersionMiss)
+	assert.ErrorIs(t, s.CreateWithVersion(context.Background(), "lock", 1, info), storage_lock.ErrLockAlreadyExists)
 	mock3.ExpectExec("INSERT INTO").WillReturnError(errors.New("other"))
 	assert.EqualError(t, s.CreateWithVersion(context.Background(), "lock", 1, info), "other")
 	mock3.ExpectExec("INSERT INTO").WillReturnResult(sqlmock.NewResult(1, 1))

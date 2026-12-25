@@ -27,6 +27,8 @@ github.com/storage-lock/go-events v0.0.5 h1:V8R4wYQ0q7KWZ2cfIdgctMhNY8Uiwgt0a1N3
 github.com/storage-lock/go-events v0.0.5/go.mod h1:eJtZJlcZEKJgDDzuLw+rCrdy3vImJZGQ6gsb55OOcZ4=
 github.com/storage-lock/go-sql-based-storage v0.0.1 h1:N6lk70N61iqteyceAkJkxg8XynBAipXR+haCH1TySdY=
 github.com/storage-lock/go-sql-based-storage v0.0.1/go.mod h1:agqyZRJnddBQnKsYDRaWt6TIrGo7Obkodlpe0QP2WiU=
+github.com/storage-lock/go-sql-based-storage v0.1.1 h1:ihulhO6oGdP+qo1WAuQtWMGxUp+USldJAediSaSTZsc=
+github.com/storage-lock/go-sql-based-storage v0.1.1/go.mod h1:lk0ZzTRCxQJjkWetEYXNioa96y3jjpbGcjOkbQpfEP8=
 github.com/storage-lock/go-storage v0.1.1 h1:NRput8kY0CnZ0Q/om1rO1nD6WHs6JsV+zGm8tOo0gHM=
 github.com/storage-lock/go-storage v0.1.1/go.mod h1:dadPDy/3aiXNNgGcbqOCZ48Bafo8tHQl3ybhwKZ4I0o=
 github.com/storage-lock/go-storage-events v0.0.6 h1:UM4bITGRrXdlIoCQFEKJAl/F0PMZk1x+eWw4Kj0xB8s=
