@@ -72,7 +72,12 @@ func (x *PostgresqlStorageOptions) SetTimeProvider(timeProvider storage.TimeProv
 
 func (x *PostgresqlStorageOptions) Check() error {
 
-	// TODO 参数为空的时候是设置值还是返回错误比较合适呢？
+	// 决策：空值 = "没设置"，回填默认值而不是报错。
+	// schema/表名这类参数默认值本身是安全的（public / storage_lock），构造函数
+	// NewPostgresqlStorageOptions() 已预置；这里再兜一次是为了兼容零值构造
+	// （&PostgresqlStorageOptions{ConnectionManager: cm}）的写法，
+	// 以及 SetSchema("") 显式清空后仍能落到 public。真正必须显式提供的是
+	// ConnectionManager（见下方），缺了直接报错。
 	if x.Schema == "" {
 		x.Schema = DefaultPostgresqlStorageSchema
 	}

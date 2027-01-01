@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- docs: `PostgresqlStorageOptions.Check` 把"空值设默认还是报错"的疑问落成决策说明（空 = 未设置 → 回填 public 默认；`ConnectionManager` 缺失才报错）。
+
 ## v0.1.4
 _发布日期：2026-12-30_
 
